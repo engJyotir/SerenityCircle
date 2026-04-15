@@ -25,3 +25,26 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### Serenity Circle (`artifacts/serenity-circle`)
+- **Type**: react-vite (frontend-only prototype)
+- **Preview path**: `/`
+- **Description**: Elderly care system web app prototype with role-based dashboards
+- **Features**:
+  - Login screen with role selection (Elderly, Caregiver, Doctor, Family)
+  - Role-specific dashboards with different UIs
+  - Navigation sidebar with Dashboard, Alerts, Health Data, Settings sections
+  - Card-based layout with soft green/blue color scheme
+  - Elder-friendly large buttons on elderly dashboard
+  - Mock health data, patient monitoring, alerts system
+- **Key files**:
+  - `src/App.tsx` — root with login/dashboard state
+  - `src/pages/LoginScreen.tsx` — role selection screen
+  - `src/pages/Dashboard.tsx` — main layout with sidebar
+  - `src/components/Sidebar.tsx` — navigation sidebar
+  - `src/components/dashboards/` — role-specific dashboard views
+  - `src/components/pages/` — alerts, health data, settings pages
+  - `src/components/Card.tsx` — shared card component
+  - `src/components/StatusBadge.tsx` — patient status badges

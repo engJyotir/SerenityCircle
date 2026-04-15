@@ -1,5 +1,6 @@
 import type { User } from "@/App";
 import type { NavSection } from "@/pages/Dashboard";
+import { useApp } from "@/context/AppContext";
 
 interface NavItem {
   id: NavSection;
@@ -43,6 +44,8 @@ interface Props {
 }
 
 export default function Sidebar({ user, section, onNavigate, onLogout }: Props) {
+  const { unreadCount } = useApp();
+
   return (
     <aside className="w-64 flex-shrink-0 h-screen flex flex-col bg-white border-r border-slate-200 shadow-sm">
       {/* Logo */}
@@ -82,8 +85,10 @@ export default function Sidebar({ user, section, onNavigate, onLogout }: Props) 
           >
             <span className="text-xl w-7 text-center">{item.icon}</span>
             <span className="text-base">{item.label}</span>
-            {item.id === "alerts" && (
-              <span className="ml-auto bg-red-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center">3</span>
+            {item.id === "alerts" && unreadCount > 0 && (
+              <span className="ml-auto bg-red-500 text-white text-xs font-bold rounded-full min-w-[20px] h-5 flex items-center justify-center px-1">
+                {unreadCount}
+              </span>
             )}
           </button>
         ))}

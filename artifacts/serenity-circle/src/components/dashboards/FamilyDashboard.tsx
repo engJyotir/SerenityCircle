@@ -1,31 +1,10 @@
 import type { User } from "@/App";
 import Card from "@/components/Card";
+import { useApp } from "@/context/AppContext";
 
 interface Props {
   user: User;
 }
-
-const alerts = [
-  { time: "Today 10:23 AM", msg: "Margaret's blood pressure was slightly elevated this morning", level: "warning" },
-  { time: "Today 9:00 AM", msg: "Morning medication taken successfully", level: "info" },
-  { time: "Yesterday 6:15 PM", msg: "Evening check-in completed with caregiver Sarah", level: "info" },
-  { time: "Yesterday 2:00 PM", msg: "Afternoon walk completed — 1,800 steps", level: "success" },
-  { time: "Apr 13 8:30 AM", msg: "Dr. Chen reviewed health records and updated medication", level: "info" },
-];
-
-const levelStyles: Record<string, string> = {
-  warning: "border-l-4 border-amber-400 bg-amber-50",
-  info: "border-l-4 border-blue-400 bg-blue-50",
-  success: "border-l-4 border-emerald-400 bg-emerald-50",
-  critical: "border-l-4 border-red-400 bg-red-50",
-};
-
-const levelIcon: Record<string, string> = {
-  warning: "⚠️",
-  info: "ℹ️",
-  success: "✅",
-  critical: "🚨",
-};
 
 const weeklyStats = [
   { day: "Mon", steps: 2100, meds: true },
@@ -39,7 +18,27 @@ const weeklyStats = [
 
 const maxSteps = Math.max(...weeklyStats.map((d) => d.steps));
 
+const levelStyles: Record<string, string> = {
+  critical: "border-l-4 border-red-500 bg-red-50",
+  warning: "border-l-4 border-amber-400 bg-amber-50",
+  info: "border-l-4 border-blue-400 bg-blue-50",
+  success: "border-l-4 border-emerald-400 bg-emerald-50",
+};
+
+const levelIcon: Record<string, string> = {
+  critical: "🚨",
+  warning: "⚠️",
+  info: "ℹ️",
+  success: "✅",
+};
+
 export default function FamilyDashboard({ user }: Props) {
+  const { alerts, medications } = useApp();
+
+  const takenMeds = medications.filter((m) => m.status === "taken").length;
+  const medAdherence = Math.round((takenMeds / medications.length) * 100);
+  const displayAlerts = alerts.slice(0, 6);
+
   return (
     <div className="space-y-6">
       <div>
@@ -58,40 +57,74 @@ export default function FamilyDashboard({ user }: Props) {
             <div className="text-slate-500">Age 78 · Room 101 · Sunrise Care Home</div>
             <div className="flex items-center gap-2 mt-2">
               <span className="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-700 text-sm font-semibold px-3 py-1 rounded-full">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block animate-pulse" />
                 Stable condition
               </span>
-              <span className="text-slate-400 text-sm">Last update: 2 hours ago</span>
+              <span className="inline-flex items-center gap-1.5 bg-blue-100 text-blue-700 text-xs font-semibold px-2 py-1 rounded-full">
+                🤖 Low Risk
+              </span>
             </div>
           </div>
-          <div className="ml-auto">
+          <div className="ml-auto flex flex-col gap-2">
             <button className="bg-blue-500 hover:bg-blue-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer">
               📞 Call Caregiver
+            </button>
+            <button className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer">
+              💬 Send Message
             </button>
           </div>
         </div>
       </Card>
 
+      {/* Quick Stats */}
+      <div className="grid grid-cols-3 gap-4">
+        <Card className="text-center bg-emerald-50 border-0">
+          <div className="text-3xl mb-1">💊</div>
+          <div className="text-3xl font-bold text-emerald-700">{medAdherence}%</div>
+          <div className="text-sm font-medium text-slate-500 mt-1">Medication Adherence</div>
+          <div className="text-xs text-slate-400">{takenMeds} of {medications.length} taken today</div>
+        </Card>
+        <Card className="text-center bg-blue-50 border-0">
+          <div className="text-3xl mb-1">🚶</div>
+          <div className="text-3xl font-bold text-blue-700">2,341</div>
+          <div className="text-sm font-medium text-slate-500 mt-1">Steps Today</div>
+          <div className="text-xs text-slate-400">Goal: 3,000</div>
+        </Card>
+        <Card className="text-center bg-amber-50 border-0">
+          <div className="text-3xl mb-1">🔔</div>
+          <div className="text-3xl font-bold text-amber-700">{alerts.filter((a) => !a.read).length}</div>
+          <div className="text-sm font-medium text-slate-500 mt-1">Unread Alerts</div>
+          <div className="text-xs text-slate-400">Tap Alerts to review</div>
+        </Card>
+      </div>
+
       <div className="grid grid-cols-2 gap-6">
-        {/* Recent Alerts */}
+        {/* Live Alerts Feed */}
         <Card>
-          <h2 className="text-xl font-semibold text-slate-700 mb-4">Recent Updates</h2>
-          <div className="space-y-2">
-            {alerts.map((a) => (
-              <div key={a.msg} className={`p-3 rounded-xl ${levelStyles[a.level]}`}>
-                <div className="flex items-start gap-2">
-                  <span className="text-base">{levelIcon[a.level]}</span>
-                  <div>
-                    <div className="text-sm font-medium text-slate-700">{a.msg}</div>
-                    <div className="text-xs text-slate-400 mt-0.5">{a.time}</div>
+          <h2 className="text-xl font-semibold text-slate-700 mb-4">Live Updates</h2>
+          {displayAlerts.length === 0 ? (
+            <p className="text-slate-400 text-center py-6">All clear — no alerts</p>
+          ) : (
+            <div className="space-y-2">
+              {displayAlerts.map((a) => (
+                <div key={a.id} className={`p-3 rounded-xl ${levelStyles[a.level]}`}>
+                  <div className="flex items-start gap-2">
+                    <span className="text-base">{levelIcon[a.level]}</span>
+                    <div>
+                      <div className="text-sm font-medium text-slate-700">{a.message}</div>
+                      <div className="text-xs text-slate-400 mt-0.5">
+                        {a.time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                        {!a.read && <span className="ml-2 text-blue-500 font-semibold">New</span>}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </Card>
 
-        {/* Weekly Activity */}
+        {/* Charts */}
         <div className="space-y-4">
           <Card>
             <h2 className="text-xl font-semibold text-slate-700 mb-4">Weekly Activity</h2>
@@ -100,7 +133,7 @@ export default function FamilyDashboard({ user }: Props) {
                 <div key={d.day} className="flex-1 flex flex-col items-center gap-1">
                   <div className="w-full flex flex-col items-center justify-end flex-1">
                     <div
-                      className="w-full rounded-t-md bg-blue-400 transition-all"
+                      className="w-full rounded-t-md bg-blue-400"
                       style={{ height: `${(d.steps / maxSteps) * 80}px` }}
                     />
                   </div>
@@ -108,11 +141,11 @@ export default function FamilyDashboard({ user }: Props) {
                 </div>
               ))}
             </div>
-            <div className="text-xs text-slate-400 mt-2 text-center">Daily step count this week</div>
+            <div className="text-xs text-slate-400 mt-2 text-center">Daily steps this week</div>
           </Card>
 
           <Card>
-            <h2 className="text-xl font-semibold text-slate-700 mb-3">Medication Adherence</h2>
+            <h2 className="text-xl font-semibold text-slate-700 mb-3">Medication This Week</h2>
             <div className="flex gap-2 flex-wrap">
               {weeklyStats.map((d) => (
                 <div key={d.day} className="flex flex-col items-center gap-1">

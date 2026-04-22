@@ -1,8 +1,8 @@
 import { useState } from "react";
-import type { Role, User } from "@/App";
+import type { Role } from "@/App";
 
 interface Props {
-  onLogin: (user: User) => void;
+  onRoleSelect: (role: Role) => void;
 }
 
 const roles: { id: Role; label: string; icon: string; description: string; color: string }[] = [
@@ -36,19 +36,12 @@ const roles: { id: Role; label: string; icon: string; description: string; color
   },
 ];
 
-const defaultNames: Record<Role, string> = {
-  elderly: "Margaret Johnson",
-  caregiver: "Sarah Thompson",
-  doctor: "Dr. Robert Chen",
-  family: "Emily Johnson",
-};
-
-export default function LoginScreen({ onLogin }: Props) {
+export default function LoginScreen({ onRoleSelect }: Props) {
   const [selected, setSelected] = useState<Role | null>(null);
 
-  function handleLogin() {
+  function handleContinue() {
     if (!selected) return;
-    onLogin({ name: defaultNames[selected], role: selected });
+    onRoleSelect(selected);
   }
 
   return (
@@ -96,7 +89,7 @@ export default function LoginScreen({ onLogin }: Props) {
           </div>
 
           <button
-            onClick={handleLogin}
+            onClick={handleContinue}
             disabled={!selected}
             className={`
               w-full mt-6 py-4 rounded-2xl text-lg font-semibold transition-all duration-150
@@ -105,7 +98,7 @@ export default function LoginScreen({ onLogin }: Props) {
                 : "bg-slate-100 text-slate-400 cursor-not-allowed"}
             `}
           >
-            Enter Dashboard
+            Continue to Sign In →
           </button>
         </div>
 

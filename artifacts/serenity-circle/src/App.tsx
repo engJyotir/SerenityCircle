@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useState } from "react";
 import { AppProvider, useApp } from "@/context/AppContext";
 import LoginScreen from "@/pages/LoginScreen";
+import SignInScreen from "@/pages/SignInScreen";
 import Dashboard from "@/pages/Dashboard";
 import FallDetectionModal from "@/components/FallDetectionModal";
 import SOSModal from "@/components/SOSModal";
@@ -17,15 +18,32 @@ export interface User {
 
 function AppInner() {
   const [user, setUser] = useState<User | null>(null);
+  const [selectedRole, setSelectedRole] = useState<Role | null>(null);
   const { currentFallAlert, dismissFallAlert, emergencyActive, dismissSOS } = useApp();
+
+  function handleLogout() {
+    setUser(null);
+    setSelectedRole(null);
+  }
+
+  let screen;
+  if (user) {
+    screen = <Dashboard user={user} onLogout={handleLogout} />;
+  } else if (selectedRole) {
+    screen = (
+      <SignInScreen
+        role={selectedRole}
+        onSignIn={(u) => setUser(u)}
+        onBack={() => setSelectedRole(null)}
+      />
+    );
+  } else {
+    screen = <LoginScreen onRoleSelect={(role) => setSelectedRole(role)} />;
+  }
 
   return (
     <>
-      {user ? (
-        <Dashboard user={user} onLogout={() => setUser(null)} />
-      ) : (
-        <LoginScreen onLogin={(u) => setUser(u)} />
-      )}
+      {screen}
 
       {/* Global Fall Detection Overlay */}
       {currentFallAlert && (

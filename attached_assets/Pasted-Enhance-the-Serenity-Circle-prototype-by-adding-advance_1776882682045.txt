@@ -1,0 +1,86 @@
+Enhance the Serenity Circle prototype by adding advanced features for caregiver, family member, and physician dashboards. Do not use any backend or database; use dummy data and React state only.
+
+--- CAREGIVER FEATURES ---
+
+1. Digital Task Management System:
+- Create a "Tasks" section in caregiver dashboard
+- Show tasks assigned per resident and per shift
+- Each task should have:
+  - Task name
+  - Resident name
+  - Status: To Do / In Progress / Done
+  - Timestamp (when completed)
+- Allow caregiver to update task status
+- Highlight overdue tasks in red
+- Use a clean card or list UI
+
+2. Medication Compliance Tracker:
+- Add a "Medication Tracker" section
+- Show per-resident medication schedule
+- For each dose, show status:
+  - Taken (green)
+  - Missed (red)
+  - Refused (orange)
+- Allow caregiver to manually mark medication as taken
+- Show a simple "Daily Summary" section
+- Add a dummy "Export Report" button (no real export needed)
+
+3. Incident Logging System:
+- Add "Log Incident" button
+- Create a form with:
+  - Incident type (dropdown)
+  - Severity (Low/Medium/High)
+  - Resident ID/name
+  - Description
+  - Timestamp (auto-filled)
+- Make all fields required
+- On submit:
+  - Save incident in a list
+  - Show in "Incident History"
+  - Allow basic search/filter by resident
+
+--- FAMILY MEMBER FEATURES ---
+
+4. Emergency Notification System:
+- When SOS or fall alert is triggered:
+  - Show notification in family dashboard
+  - Display:
+    - Resident name
+    - Event type (SOS/Fall)
+    - Timestamp
+    - Facility contact number
+- Show it as a highlighted alert card
+- Simulate "instant notification" visually (no real SMS needed)
+
+--- CAREGIVER + PHYSICIAN FEATURES ---
+
+5. Cognitive Decline Tracking:
+- Add a "Cognitive Trends" section
+- Show weekly cognitive score chart (use dummy data)
+- If declining trend detected:
+  - Show alert: "Cognitive decline detected"
+- Make this visible in both caregiver and physician dashboards
+
+--- PHYSICIAN FEATURES ---
+
+6. Remote Patient Monitoring Dashboard:
+- Add a "Patient Monitoring" section
+- Show health trends:
+  - Heart rate
+  - SpO2
+  - Temperature
+- Include:
+  - 7-day and 30-day trend charts (dummy data)
+  - Filter by resident
+  - Filter by date range
+- Display data in charts or simple graphs
+- Keep it mobile-friendly and clean
+
+--- GENERAL REQUIREMENTS ---
+
+- Use dummy/static data only
+- Use React state for all interactions
+- Maintain consistent UI (cards, colors, spacing)
+- Red = emergency, Yellow = warning, Green = safe
+- Keep everything simple and in as few components/files as possible
+- Do not rebuild the app, only extend existing structure

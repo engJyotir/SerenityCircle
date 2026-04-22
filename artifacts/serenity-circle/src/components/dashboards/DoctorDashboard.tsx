@@ -2,6 +2,10 @@ import type { User } from "@/App";
 import Card from "@/components/Card";
 import StatusBadge from "@/components/StatusBadge";
 import { useApp } from "@/context/AppContext";
+import {
+  CognitiveTrendsSection,
+  RemotePatientMonitoringSection,
+} from "@/components/AdvancedSections";
 
 interface Props {
   user: User;
@@ -209,8 +213,9 @@ export default function DoctorDashboard({ user }: Props) {
           </Card>
         </div>
 
-        {/* Recent Orders */}
-        <div className="col-span-1">
+        {/* Recent Orders + Cognitive */}
+        <div className="col-span-1 space-y-6">
+          <CognitiveTrendsSection />
           <Card>
             <h2 className="text-xl font-semibold text-slate-700 mb-4">Recent Orders</h2>
             <div className="space-y-3">
@@ -232,6 +237,8 @@ export default function DoctorDashboard({ user }: Props) {
           </Card>
         </div>
       </div>
+
+      <RemotePatientMonitoringSection />
     </div>
   );
 }

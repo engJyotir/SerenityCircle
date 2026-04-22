@@ -1,6 +1,7 @@
 import type { User } from "@/App";
 import Card from "@/components/Card";
 import { useApp } from "@/context/AppContext";
+import { FamilyEmergencyNotification } from "@/components/AdvancedSections";
 
 interface Props {
   user: User;
@@ -45,6 +46,9 @@ export default function FamilyDashboard({ user }: Props) {
         <h1 className="text-3xl font-bold text-slate-800">Family Portal</h1>
         <p className="text-slate-500 text-lg mt-1">Welcome, {user.name} · Caring for Margaret Johnson</p>
       </div>
+
+      {/* Emergency Notification */}
+      <FamilyEmergencyNotification />
 
       {/* Status Card */}
       <Card className="bg-gradient-to-r from-emerald-50 to-blue-50 border-0">

@@ -2,6 +2,12 @@ import type { User } from "@/App";
 import Card from "@/components/Card";
 import StatusBadge from "@/components/StatusBadge";
 import { useApp } from "@/context/AppContext";
+import {
+  TasksSection,
+  MedicationTrackerSection,
+  IncidentLogSection,
+  CognitiveTrendsSection,
+} from "@/components/AdvancedSections";
 
 interface Props {
   user: User;
@@ -79,13 +85,6 @@ const riskStyles: Record<string, { badge: string; label: string; icon: string }>
   medium: { badge: "bg-amber-100 text-amber-700", label: "Medium Risk", icon: "🟡" },
   high: { badge: "bg-red-100 text-red-700", label: "High Risk", icon: "🔴" },
 };
-
-const upcomingTasks = [
-  { time: "2:00 PM", task: "Administer medication — H. Smith", priority: "high" },
-  { time: "3:00 PM", task: "Vital signs check — all patients", priority: "medium" },
-  { time: "4:30 PM", task: "Family call — D. Williams family", priority: "medium" },
-  { time: "6:00 PM", task: "Evening medication round", priority: "high" },
-];
 
 export default function CaregiverDashboard({ user }: Props) {
   const { triggerFallDetection, alerts, unreadCount } = useApp();
@@ -215,25 +214,18 @@ export default function CaregiverDashboard({ user }: Props) {
             )}
           </Card>
 
-          {/* Tasks */}
-          <Card>
-            <h2 className="text-lg font-semibold text-slate-700 mb-3">Upcoming Tasks</h2>
-            <div className="space-y-2">
-              {upcomingTasks.map((t) => (
-                <div key={t.task} className="p-3 rounded-xl border border-slate-100 bg-white">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-semibold text-slate-500">{t.time}</span>
-                    <span className={`text-xs font-semibold rounded-full px-2 py-0.5 ${t.priority === "high" ? "bg-red-100 text-red-700" : "bg-amber-100 text-amber-700"}`}>
-                      {t.priority}
-                    </span>
-                  </div>
-                  <div className="text-sm font-medium text-slate-700">{t.task}</div>
-                </div>
-              ))}
-            </div>
-          </Card>
+          {/* Cognitive Trends (compact) */}
+          <CognitiveTrendsSection />
         </div>
       </div>
+
+      {/* Advanced Caregiver Sections */}
+      <div className="grid grid-cols-2 gap-6">
+        <TasksSection />
+        <MedicationTrackerSection />
+      </div>
+
+      <IncidentLogSection />
     </div>
   );
 }

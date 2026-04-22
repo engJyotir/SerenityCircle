@@ -657,3 +657,635 @@ export function RemotePatientMonitoringSection() {
     </Card>
   );
 }
+
+/* ============================================================
+   AI INSIGHTS — Doctor
+   ============================================================ */
+
+interface AIInsight {
+  id: string;
+  resident: string;
+  severity: "warning" | "critical" | "info";
+  summary: string;
+}
+
+const aiInsights: AIInsight[] = [
+  {
+    id: "ai1",
+    resident: "Dorothy Williams",
+    severity: "critical",
+    summary: "Heart rate variability is increasing and activity levels are decreasing. Possible early deterioration detected. Recommend immediate clinical assessment.",
+  },
+  {
+    id: "ai2",
+    resident: "Harold Smith",
+    severity: "warning",
+    summary: "Blood pressure trending upward over the past 5 days (avg 142/88). Sleep quality also reduced by 18%. Consider medication adjustment.",
+  },
+  {
+    id: "ai3",
+    resident: "Margaret Johnson",
+    severity: "info",
+    summary: "All vitals stable within normal range. Activity levels consistent with weekly average. No action required.",
+  },
+  {
+    id: "ai4",
+    resident: "Robert Davis",
+    severity: "warning",
+    summary: "Mild cognitive fluctuations observed in evening hours. Pattern consistent with sundowning syndrome. Recommend evening structured activity.",
+  },
+];
+
+interface ActionLogEntry {
+  id: string;
+  insight: string;
+  resident: string;
+  action: "Acknowledged" | "Action Taken";
+  timestamp: Date;
+}
+
+const insightStyles: Record<AIInsight["severity"], { card: string; badge: string; icon: string }> = {
+  critical: { card: "border-red-300 bg-red-50", badge: "bg-red-100 text-red-700", icon: "🚨" },
+  warning: { card: "border-amber-300 bg-amber-50", badge: "bg-amber-100 text-amber-700", icon: "⚠️" },
+  info: { card: "border-blue-200 bg-blue-50", badge: "bg-blue-100 text-blue-700", icon: "💡" },
+};
+
+export function AIInsightsSection() {
+  const [log, setLog] = useState<ActionLogEntry[]>([]);
+  const [handled, setHandled] = useState<Record<string, "Acknowledged" | "Action Taken">>({});
+
+  function handle(insight: AIInsight, action: "Acknowledged" | "Action Taken") {
+    setHandled((prev) => ({ ...prev, [insight.id]: action }));
+    setLog((prev) => [{
+      id: `log-${Date.now()}`,
+      insight: insight.summary.slice(0, 60) + "...",
+      resident: insight.resident,
+      action,
+      timestamp: new Date(),
+    }, ...prev]);
+  }
+
+  return (
+    <Card>
+      <h2 className="text-xl font-semibold text-slate-700 mb-1">🤖 AI Health Insights</h2>
+      <p className="text-xs text-slate-400 mb-4">Plain-language analysis of resident health trends</p>
+
+      <div className="space-y-3 mb-4">
+        {aiInsights.map((i) => {
+          const s = insightStyles[i.severity];
+          const status = handled[i.id];
+          return (
+            <div key={i.id} className={`p-4 rounded-2xl border-2 ${s.card}`}>
+              <div className="flex items-start gap-3">
+                <span className="text-2xl">{s.icon}</span>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1 flex-wrap">
+                    <span className="font-bold text-slate-800">{i.resident}</span>
+                    <span className={`text-xs font-bold rounded-full px-2 py-0.5 uppercase ${s.badge}`}>{i.severity}</span>
+                    {status && (
+                      <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-emerald-100 text-emerald-700">
+                        ✓ {status}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-sm text-slate-700">{i.summary}</p>
+                  {!status && (
+                    <div className="flex gap-2 mt-3">
+                      <button
+                        onClick={() => handle(i, "Acknowledged")}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                      >
+                        Acknowledge
+                      </button>
+                      <button
+                        onClick={() => handle(i, "Action Taken")}
+                        className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-violet-500 text-white hover:bg-violet-600 cursor-pointer"
+                      >
+                        Take Action
+                      </button>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div className="border-t border-slate-100 pt-3">
+        <h3 className="text-sm font-semibold text-slate-600 mb-2">📜 Action Log</h3>
+        {log.length === 0 ? (
+          <p className="text-xs text-slate-400 italic">No actions logged yet</p>
+        ) : (
+          <div className="space-y-1 max-h-32 overflow-y-auto">
+            {log.map((l) => (
+              <div key={l.id} className="text-xs text-slate-600 bg-slate-50 rounded-lg px-2 py-1.5">
+                <span className="font-bold text-slate-700">{l.action}</span>
+                <span className="text-slate-500"> · {l.resident} · </span>
+                <span className="text-slate-400">{l.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   VOICE / VIDEO COMMUNICATION — Resident & Caregiver
+   ============================================================ */
+
+interface FamilyContact {
+  name: string;
+  relation: string;
+  emoji: string;
+  phone: string;
+}
+
+const familyContacts: FamilyContact[] = [
+  { name: "Emily Johnson", relation: "Daughter", emoji: "👩", phone: "+1 (555) 312-9001" },
+  { name: "Michael Johnson", relation: "Son", emoji: "👨", phone: "+1 (555) 312-9002" },
+  { name: "Sophie Johnson", relation: "Granddaughter", emoji: "👧", phone: "+1 (555) 312-9003" },
+];
+
+export function ConnectWithFamilySection({ initiator = "self" }: { initiator?: "self" | "caregiver" }) {
+  const [callType, setCallType] = useState<"voice" | "video" | null>(null);
+  const [contact, setContact] = useState<FamilyContact | null>(null);
+  const [duration, setDuration] = useState(0);
+
+  function startCall(c: FamilyContact, type: "voice" | "video") {
+    setContact(c);
+    setCallType(type);
+    setDuration(0);
+    const interval = setInterval(() => setDuration((d) => d + 1), 1000);
+    (window as { _callInterval?: ReturnType<typeof setInterval> })._callInterval = interval;
+  }
+
+  function endCall() {
+    const win = window as { _callInterval?: ReturnType<typeof setInterval> };
+    if (win._callInterval) clearInterval(win._callInterval);
+    setCallType(null);
+    setContact(null);
+  }
+
+  return (
+    <>
+      <Card>
+        <h2 className="text-xl font-semibold text-slate-700 mb-1">📞 Connect with Family</h2>
+        <p className="text-xs text-slate-400 mb-4">
+          {initiator === "caregiver" ? "Initiate a call on behalf of the resident" : "Tap to call your family"}
+        </p>
+        <div className="space-y-3">
+          {familyContacts.map((c) => (
+            <div key={c.name} className="flex items-center gap-4 p-4 rounded-2xl border-2 border-slate-100 bg-white">
+              <div className="w-14 h-14 rounded-full bg-violet-100 flex items-center justify-center text-3xl flex-shrink-0">
+                {c.emoji}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="font-bold text-slate-800 text-base">{c.name}</div>
+                <div className="text-sm text-slate-500">{c.relation}</div>
+              </div>
+              <div className="flex gap-2 flex-shrink-0">
+                <button
+                  onClick={() => startCall(c, "voice")}
+                  className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold px-4 py-3 rounded-2xl cursor-pointer transition-colors text-base"
+                >
+                  <span className="text-xl">📞</span>
+                  Voice
+                </button>
+                <button
+                  onClick={() => startCall(c, "video")}
+                  className="flex items-center gap-2 bg-blue-500 hover:bg-blue-600 text-white font-bold px-4 py-3 rounded-2xl cursor-pointer transition-colors text-base"
+                >
+                  <span className="text-xl">📹</span>
+                  Video
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {callType && contact && (
+        <div className="fixed inset-0 z-50 bg-slate-900/95 flex flex-col items-center justify-center p-6">
+          <div className="text-center mb-8">
+            <div className="text-sm text-slate-400 mb-2">{callType === "video" ? "📹 Video Call" : "📞 Voice Call"}</div>
+            <div className="w-32 h-32 rounded-full bg-violet-500 flex items-center justify-center text-7xl mx-auto mb-4 animate-pulse">
+              {contact.emoji}
+            </div>
+            <div className="text-3xl font-bold text-white">{contact.name}</div>
+            <div className="text-lg text-slate-300 mt-1">{contact.relation}</div>
+            <div className="text-base text-emerald-400 mt-3 font-mono">
+              {duration === 0 ? "Calling..." : `${String(Math.floor(duration / 60)).padStart(2, "0")}:${String(duration % 60).padStart(2, "0")}`}
+            </div>
+            {initiator === "caregiver" && (
+              <div className="text-xs text-amber-300 mt-2">Initiated by caregiver on behalf of resident</div>
+            )}
+          </div>
+
+          {callType === "video" && (
+            <div className="w-72 h-44 rounded-2xl bg-slate-800 border-2 border-slate-700 flex items-center justify-center mb-8">
+              <span className="text-slate-500 text-sm">📷 Video preview</span>
+            </div>
+          )}
+
+          <button
+            onClick={endCall}
+            className="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-4 rounded-full cursor-pointer text-lg shadow-lg flex items-center gap-2"
+          >
+            <span className="text-2xl">📵</span>
+            End Call
+          </button>
+        </div>
+      )}
+    </>
+  );
+}
+
+/* ============================================================
+   VOICE ASSISTANT — Resident
+   ============================================================ */
+
+const assistantResponses: { match: RegExp; response: string }[] = [
+  { match: /schedule|today|plan/i, response: "Here's your schedule today: 9:00 AM Lisinopril taken ✓ · 12:00 PM Metformin with lunch ✓ · 2:00 PM Physical therapy session · 3:00 PM Aspirin reminder · 4:30 PM Family video call with Emily · 6:00 PM Dinner · 8:00 PM Atorvastatin." },
+  { match: /medication|medicine|pill|next/i, response: "Your next medication is Aspirin 81mg at 3:00 PM, just 45 minutes away. After that, Atorvastatin 20mg at 8:00 PM." },
+  { match: /weather/i, response: "It's a sunny 72°F today, perfect for a short walk in the garden." },
+  { match: /family|call|emily|son|daughter/i, response: "Your daughter Emily called this morning. Would you like me to connect you with her now?" },
+  { match: /water|drink|hydrate/i, response: "You've had 4 glasses of water today. Try to drink at least 2 more before evening." },
+];
+
+export function VoiceAssistantSection() {
+  const [query, setQuery] = useState("");
+  const [state, setState] = useState<"idle" | "listening" | "responding" | "answered">("idle");
+  const [response, setResponse] = useState<string>("");
+
+  function ask(q: string) {
+    if (!q.trim()) return;
+    setQuery(q);
+    setState("listening");
+    setResponse("");
+    setTimeout(() => {
+      setState("responding");
+      setTimeout(() => {
+        const found = assistantResponses.find((r) => r.match.test(q));
+        setResponse(found?.response ?? "I'm not sure about that, but your caregiver will be happy to help.");
+        setState("answered");
+      }, 700);
+    }, 900);
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    ask(query);
+  }
+
+  return (
+    <Card>
+      <h2 className="text-xl font-semibold text-slate-700 mb-1">🎙️ Voice Assistant</h2>
+      <p className="text-xs text-slate-400 mb-4">Ask anything about your day, medications, or family</p>
+
+      <form onSubmit={handleSubmit} className="flex gap-2 mb-3">
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Try: What is my schedule today?"
+          className="flex-1 px-4 py-3 text-base rounded-2xl border-2 border-slate-200 outline-none focus:border-violet-400"
+          disabled={state === "listening" || state === "responding"}
+        />
+        <button
+          type="button"
+          onClick={() => ask(query || "What is my schedule today?")}
+          className="bg-violet-500 hover:bg-violet-600 text-white font-bold px-5 rounded-2xl cursor-pointer text-2xl"
+          aria-label="Speak"
+        >
+          🎤
+        </button>
+      </form>
+
+      <div className="flex flex-wrap gap-2 mb-4">
+        {[
+          "What is my schedule today?",
+          "When is my next medication?",
+          "How's the weather?",
+        ].map((q) => (
+          <button
+            key={q}
+            onClick={() => ask(q)}
+            className="text-xs font-medium px-3 py-1.5 rounded-full bg-violet-50 text-violet-700 hover:bg-violet-100 cursor-pointer border border-violet-200"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+
+      {state !== "idle" && (
+        <div className="rounded-2xl border-2 border-violet-200 bg-violet-50 p-4 min-h-[80px]">
+          {state === "listening" && (
+            <div className="flex items-center gap-3 text-violet-700">
+              <div className="flex gap-1">
+                <span className="w-2 h-2 rounded-full bg-violet-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-2 h-2 rounded-full bg-violet-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-2 h-2 rounded-full bg-violet-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
+              <span className="font-semibold">Listening...</span>
+            </div>
+          )}
+          {state === "responding" && (
+            <div className="flex items-center gap-2 text-violet-700">
+              <span className="animate-spin">⏳</span>
+              <span className="font-semibold">Responding...</span>
+            </div>
+          )}
+          {state === "answered" && (
+            <div>
+              <div className="text-xs font-bold text-violet-600 uppercase tracking-wide mb-1">You asked</div>
+              <div className="text-sm text-slate-700 mb-3 italic">"{query}"</div>
+              <div className="text-xs font-bold text-emerald-600 uppercase tracking-wide mb-1">Assistant</div>
+              <div className="text-base text-slate-800 leading-relaxed">{response}</div>
+            </div>
+          )}
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/* ============================================================
+   WEEKLY HEALTH SUMMARY — Family
+   ============================================================ */
+
+export function WeeklyHealthSummarySection() {
+  const { addAlert } = useApp();
+  const [sent, setSent] = useState(false);
+
+  function sendEmail() {
+    setSent(true);
+    addAlert({
+      type: "info",
+      level: "info",
+      patient: "Margaret Johnson",
+      message: "Weekly health report emailed to family members",
+    });
+    setTimeout(() => setSent(false), 3000);
+  }
+
+  const data = {
+    avgHr: 72,
+    avgBp: "118/76",
+    avgSpo2: 97,
+    steps: 16241,
+    activeDays: 6,
+    medCompliance: 96,
+    medsTaken: 27,
+    medsTotal: 28,
+    incidents: 1,
+    sleepAvg: "7h 12m",
+  };
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between mb-4">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-700">📊 Weekly Health Summary</h2>
+          <p className="text-xs text-slate-400 mt-0.5">Margaret Johnson · Apr 15 – Apr 21</p>
+        </div>
+        <button
+          onClick={sendEmail}
+          className="text-sm font-semibold px-4 py-2 rounded-xl bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
+        >
+          {sent ? "✓ Sent!" : "📧 Send via Email"}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+        {[
+          { label: "Avg Heart Rate", value: `${data.avgHr}`, unit: "bpm", color: "bg-red-50 text-red-700" },
+          { label: "Avg BP", value: data.avgBp, unit: "mmHg", color: "bg-blue-50 text-blue-700" },
+          { label: "Avg SpO2", value: `${data.avgSpo2}`, unit: "%", color: "bg-cyan-50 text-cyan-700" },
+          { label: "Avg Sleep", value: data.sleepAvg, unit: "", color: "bg-violet-50 text-violet-700" },
+        ].map((s) => (
+          <div key={s.label} className={`rounded-xl p-3 text-center ${s.color}`}>
+            <div className="text-2xl font-black">{s.value}<span className="text-xs font-medium ml-1">{s.unit}</span></div>
+            <div className="text-xs font-medium mt-1 opacity-80">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="space-y-3">
+        <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50">
+          <div className="flex items-center justify-between mb-1">
+            <span className="font-semibold text-slate-700 flex items-center gap-2">🚶 Activity</span>
+            <span className="text-xs font-bold text-emerald-700">EXCELLENT</span>
+          </div>
+          <div className="text-sm text-slate-600">
+            {data.steps.toLocaleString()} steps total · {data.activeDays} active days · Avg {Math.round(data.steps / 7).toLocaleString()} steps/day
+          </div>
+        </div>
+
+        <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50">
+          <div className="flex items-center justify-between mb-1">
+            <span className="font-semibold text-slate-700 flex items-center gap-2">💊 Medication Compliance</span>
+            <span className="text-xs font-bold text-emerald-700">{data.medCompliance}%</span>
+          </div>
+          <div className="text-sm text-slate-600">
+            {data.medsTaken} of {data.medsTotal} doses taken on time · 1 dose missed (Wed evening)
+          </div>
+        </div>
+
+        <div className="p-3 rounded-xl border border-amber-200 bg-amber-50">
+          <div className="flex items-center justify-between mb-1">
+            <span className="font-semibold text-slate-700 flex items-center gap-2">📝 Incidents</span>
+            <span className="text-xs font-bold text-amber-700">{data.incidents} LOGGED</span>
+          </div>
+          <div className="text-sm text-slate-600">
+            1 minor balance event on Tuesday — no injury, monitored by caregiver
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   PATIENT NOTES — Caregiver & Doctor
+   ============================================================ */
+
+const noteResidents = ["Margaret Johnson", "Harold Smith", "Dorothy Williams", "Robert Davis"];
+
+export function PatientNotesSection({ author, readOnly = false }: { author: string; readOnly?: boolean }) {
+  const { notes, addNote } = useApp();
+  const [text, setText] = useState("");
+  const [resident, setResident] = useState(noteResidents[0]);
+  const [filter, setFilter] = useState("All");
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    addNote({ resident, author, text: text.trim() });
+    setText("");
+  }
+
+  const filtered = filter === "All" ? notes : notes.filter((n) => n.resident === filter);
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-700">🗒️ Patient Notes</h2>
+          <p className="text-xs text-slate-400 mt-0.5">
+            {readOnly ? "Notes shared by caregiving team" : "Quick clinical observations"}
+          </p>
+        </div>
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="text-sm rounded-xl border border-slate-200 px-3 py-1.5 bg-white cursor-pointer"
+        >
+          <option value="All">All residents</option>
+          {noteResidents.map((r) => <option key={r} value={r}>{r}</option>)}
+        </select>
+      </div>
+
+      {!readOnly && (
+        <form onSubmit={submit} className="bg-slate-50 rounded-xl p-3 mb-3 space-y-2 border border-slate-200">
+          <select
+            value={resident}
+            onChange={(e) => setResident(e.target.value)}
+            className="w-full text-sm rounded-lg border border-slate-200 px-2 py-1.5 bg-white"
+          >
+            {noteResidents.map((r) => <option key={r} value={r}>{r}</option>)}
+          </select>
+          <textarea
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            rows={2}
+            placeholder="Write a quick note about this resident..."
+            className="w-full text-sm rounded-lg border border-slate-200 px-2 py-1.5 bg-white resize-none"
+          />
+          <button
+            type="submit"
+            disabled={!text.trim()}
+            className="w-full py-2 rounded-lg bg-blue-500 disabled:bg-slate-300 text-white font-semibold text-sm hover:bg-blue-600 cursor-pointer disabled:cursor-not-allowed"
+          >
+            Save Note
+          </button>
+        </form>
+      )}
+
+      <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+        {filtered.length === 0 ? (
+          <p className="text-slate-400 text-sm text-center py-4">No notes yet</p>
+        ) : (
+          filtered.map((n) => (
+            <div key={n.id} className="p-3 rounded-xl border border-slate-100 bg-white">
+              <div className="flex items-center gap-2 mb-1 flex-wrap">
+                <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-blue-100 text-blue-700">{n.resident}</span>
+                <span className="text-xs text-slate-500">by <span className="font-semibold">{n.author}</span></span>
+                <span className="text-xs text-slate-400 ml-auto">{n.timestamp.toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</span>
+              </div>
+              <p className="text-sm text-slate-700">{n.text}</p>
+            </div>
+          ))
+        )}
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   DAILY HEALTH LOG — All Roles
+   ============================================================ */
+
+interface LogEntry {
+  time: string;
+  icon: string;
+  title: string;
+  detail: string;
+  color: string;
+}
+
+const dailyLog: LogEntry[] = [
+  { time: "06:30", icon: "🌅", title: "Wake up", detail: "Heart rate: 64 bpm · Slept 7h 12m (good quality)", color: "border-blue-200 bg-blue-50" },
+  { time: "07:15", icon: "🚶", title: "Morning walk", detail: "428 steps · 12 min · garden loop", color: "border-emerald-200 bg-emerald-50" },
+  { time: "08:00", icon: "🍳", title: "Breakfast", detail: "Full portion eaten · 250ml water", color: "border-amber-200 bg-amber-50" },
+  { time: "09:00", icon: "💊", title: "Morning medication", detail: "Lisinopril 10mg ✓ taken on time", color: "border-emerald-200 bg-emerald-50" },
+  { time: "10:30", icon: "❤️", title: "Vitals check", detail: "HR 72 · BP 118/76 · SpO2 97% — all normal", color: "border-emerald-200 bg-emerald-50" },
+  { time: "12:00", icon: "🍽️", title: "Lunch + Metformin", detail: "Full portion · Metformin ✓ taken", color: "border-emerald-200 bg-emerald-50" },
+  { time: "13:30", icon: "😴", title: "Afternoon nap", detail: "45 min · resting HR 62 bpm", color: "border-violet-200 bg-violet-50" },
+  { time: "14:30", icon: "🚶", title: "Activity", detail: "1,913 steps · physiotherapy exercises", color: "border-emerald-200 bg-emerald-50" },
+];
+
+export function DailyHealthLogSection() {
+  const { addAlert } = useApp();
+  const total = {
+    steps: 2341,
+    avgHr: 72,
+    sleep: "7h 12m",
+    medsTaken: 2,
+  };
+
+  function exportPDF() {
+    addAlert({
+      type: "info",
+      level: "info",
+      patient: "Margaret Johnson",
+      message: "Daily health log exported as PDF",
+    });
+  }
+
+  return (
+    <Card>
+      <div className="flex items-center justify-between mb-3 flex-wrap gap-2">
+        <div>
+          <h2 className="text-xl font-semibold text-slate-700">📅 Daily Health Log</h2>
+          <p className="text-xs text-slate-400 mt-0.5">Today · {new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}</p>
+        </div>
+        <button
+          onClick={exportPDF}
+          className="text-sm font-semibold px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+        >
+          📄 Export as PDF
+        </button>
+      </div>
+
+      <div className="grid grid-cols-4 gap-2 mb-4">
+        <div className="rounded-xl p-2 text-center bg-emerald-50 border border-emerald-200">
+          <div className="text-lg font-bold text-emerald-700">{total.steps.toLocaleString()}</div>
+          <div className="text-xs text-emerald-600">Steps</div>
+        </div>
+        <div className="rounded-xl p-2 text-center bg-red-50 border border-red-200">
+          <div className="text-lg font-bold text-red-700">{total.avgHr} bpm</div>
+          <div className="text-xs text-red-600">Avg HR</div>
+        </div>
+        <div className="rounded-xl p-2 text-center bg-violet-50 border border-violet-200">
+          <div className="text-lg font-bold text-violet-700">{total.sleep}</div>
+          <div className="text-xs text-violet-600">Sleep</div>
+        </div>
+        <div className="rounded-xl p-2 text-center bg-blue-50 border border-blue-200">
+          <div className="text-lg font-bold text-blue-700">{total.medsTaken}/4</div>
+          <div className="text-xs text-blue-600">Meds</div>
+        </div>
+      </div>
+
+      <div className="relative pl-6">
+        <div className="absolute left-2 top-0 bottom-0 w-0.5 bg-slate-200" />
+        <div className="space-y-2">
+          {dailyLog.map((e, i) => (
+            <div key={i} className="relative">
+              <div className="absolute -left-[18px] top-3 w-3 h-3 rounded-full bg-white border-2 border-slate-300" />
+              <div className={`p-3 rounded-xl border-l-4 ${e.color}`}>
+                <div className="flex items-center gap-2 mb-0.5">
+                  <span className="text-base">{e.icon}</span>
+                  <span className="text-xs font-bold text-slate-500">{e.time}</span>
+                  <span className="font-semibold text-slate-800 text-sm">{e.title}</span>
+                </div>
+                <div className="text-xs text-slate-600 ml-7">{e.detail}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
+  );
+}

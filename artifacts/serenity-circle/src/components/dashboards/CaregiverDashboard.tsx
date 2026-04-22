@@ -7,6 +7,9 @@ import {
   MedicationTrackerSection,
   IncidentLogSection,
   CognitiveTrendsSection,
+  PatientNotesSection,
+  ConnectWithFamilySection,
+  DailyHealthLogSection,
 } from "@/components/AdvancedSections";
 
 interface Props {
@@ -226,6 +229,13 @@ export default function CaregiverDashboard({ user }: Props) {
       </div>
 
       <IncidentLogSection />
+
+      <div className="grid grid-cols-2 gap-6">
+        <PatientNotesSection author={user.name} />
+        <ConnectWithFamilySection initiator="caregiver" />
+      </div>
+
+      <DailyHealthLogSection />
     </div>
   );
 }

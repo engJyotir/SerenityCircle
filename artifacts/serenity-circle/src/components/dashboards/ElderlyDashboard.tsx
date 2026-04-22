@@ -1,6 +1,11 @@
 import type { User } from "@/App";
 import Card from "@/components/Card";
 import { useApp } from "@/context/AppContext";
+import {
+  ConnectWithFamilySection,
+  VoiceAssistantSection,
+  DailyHealthLogSection,
+} from "@/components/AdvancedSections";
 
 interface Props {
   user: User;
@@ -164,6 +169,15 @@ export default function ElderlyDashboard({ user }: Props) {
           ))}
         </div>
       </Card>
+
+      {/* Connect with Family */}
+      <ConnectWithFamilySection initiator="self" />
+
+      {/* Voice Assistant */}
+      <VoiceAssistantSection />
+
+      {/* Daily Health Log */}
+      <DailyHealthLogSection />
 
       {/* Quick Actions */}
       <Card>

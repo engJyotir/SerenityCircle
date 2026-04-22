@@ -29,6 +29,14 @@ export interface FallAlert {
   timestamp: Date;
 }
 
+export interface PatientNote {
+  id: string;
+  resident: string;
+  author: string;
+  text: string;
+  timestamp: Date;
+}
+
 const defaultMedications: Medication[] = [
   { id: "med1", name: "Lisinopril 10mg", dose: "1 tablet", purpose: "Blood pressure", scheduledTime: "9:00 AM", status: "taken" },
   { id: "med2", name: "Metformin 500mg", dose: "1 tablet", purpose: "Blood sugar", scheduledTime: "12:00 PM", status: "taken" },
@@ -81,6 +89,8 @@ interface AppContextType {
   emergencyActive: boolean;
   triggerSOS: (patient: string) => void;
   dismissSOS: () => void;
+  notes: PatientNote[];
+  addNote: (n: Omit<PatientNote, "id" | "timestamp">) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -95,6 +105,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [medications, setMedications] = useState<Medication[]>(defaultMedications);
   const [currentFallAlert, setCurrentFallAlert] = useState<FallAlert | null>(null);
   const [emergencyActive, setEmergencyActive] = useState(false);
+  const [notes, setNotes] = useState<PatientNote[]>([
+    { id: "n1", resident: "Harold Smith", author: "Sarah Thompson", text: "Patient reported mild dizziness this morning. Encouraged hydration; will monitor through the day.", timestamp: new Date(Date.now() - 4 * 3600_000) },
+    { id: "n2", resident: "Dorothy Williams", author: "Sarah Thompson", text: "Mood improved after family video call. Ate full lunch portion.", timestamp: new Date(Date.now() - 8 * 3600_000) },
+  ]);
+
+  const addNote = useCallback((n: Omit<PatientNote, "id" | "timestamp">) => {
+    setNotes((prev) => [{ ...n, id: `note-${Date.now()}`, timestamp: new Date() }, ...prev]);
+  }, []);
 
   const unreadCount = alerts.filter((a) => !a.read).length;
 
@@ -162,6 +180,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       medications, takeMedication, snoozeMedication,
       currentFallAlert, triggerFallDetection, dismissFallAlert,
       emergencyActive, triggerSOS, dismissSOS,
+      notes, addNote,
     }}>
       {children}
     </AppContext.Provider>

@@ -5,6 +5,9 @@ import { useApp } from "@/context/AppContext";
 import {
   CognitiveTrendsSection,
   RemotePatientMonitoringSection,
+  AIInsightsSection,
+  PatientNotesSection,
+  DailyHealthLogSection,
 } from "@/components/AdvancedSections";
 
 interface Props {
@@ -239,6 +242,13 @@ export default function DoctorDashboard({ user }: Props) {
       </div>
 
       <RemotePatientMonitoringSection />
+
+      <AIInsightsSection />
+
+      <div className="grid grid-cols-2 gap-6">
+        <PatientNotesSection author={user.name} readOnly />
+        <DailyHealthLogSection />
+      </div>
     </div>
   );
 }

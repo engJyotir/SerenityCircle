@@ -1,7 +1,11 @@
 import type { User } from "@/App";
 import Card from "@/components/Card";
 import { useApp } from "@/context/AppContext";
-import { FamilyEmergencyNotification } from "@/components/AdvancedSections";
+import {
+  FamilyEmergencyNotification,
+  WeeklyHealthSummarySection,
+  DailyHealthLogSection,
+} from "@/components/AdvancedSections";
 
 interface Props {
   user: User;
@@ -49,6 +53,9 @@ export default function FamilyDashboard({ user }: Props) {
 
       {/* Emergency Notification */}
       <FamilyEmergencyNotification />
+
+      {/* Weekly Health Summary */}
+      <WeeklyHealthSummarySection />
 
       {/* Status Card */}
       <Card className="bg-gradient-to-r from-emerald-50 to-blue-50 border-0">
@@ -166,6 +173,8 @@ export default function FamilyDashboard({ user }: Props) {
           </Card>
         </div>
       </div>
+
+      <DailyHealthLogSection />
     </div>
   );
 }

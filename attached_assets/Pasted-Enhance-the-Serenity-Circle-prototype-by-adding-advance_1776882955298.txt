@@ -1,0 +1,89 @@
+Enhance the Serenity Circle prototype by adding advanced AI, communication, and patient interaction features. Use only dummy data and React state. Do not use any backend or APIs.
+
+--- PHYSICIAN FEATURES ---
+
+1. AI-Generated Health Trend Analysis:
+- Add an "AI Insights" section in the Physician Dashboard
+- For each resident, display:
+  - Plain-language summary like:
+    "Heart rate variability is increasing and activity levels are decreasing. Possible early deterioration detected."
+- Highlight anomalies (red/yellow indicators)
+- Add buttons:
+  - "Acknowledge"
+  - "Take Action"
+- When clicked, log the action in a simple "Action Log" list with timestamp
+
+--- RESIDENT FEATURES ---
+
+2. Voice/Video Communication System:
+- Add a "Connect with Family" section
+- Show contact list (Family members)
+- Add large accessible buttons:
+  - "Voice Call"
+  - "Video Call"
+- On click:
+  - Show a simulated calling screen (no real call)
+- Allow caregiver to initiate call on behalf of resident
+
+3. Voice Assistant Feature:
+- Add a "Voice Assistant" section
+- Include:
+  - Input box or mic button (simulate voice input)
+  - Example queries:
+    - "What is my schedule today?"
+    - "When is my next medication?"
+- Show instant response (dummy):
+  - Medication schedule
+  - Daily plan
+- Display "Listening..." and "Responding..." states
+
+--- FAMILY MEMBER FEATURES ---
+
+4. Weekly Health Summary:
+- Add "Weekly Report" section
+- Show:
+  - Vitals summary (avg heart rate, etc.)
+  - Activity levels
+  - Medication compliance
+  - Incident summary
+- Display in card or report format
+- Add "Send via Email" button (dummy action)
+
+--- CAREGIVER FEATURES ---
+
+5. Digital Patient Notes:
+- Add "Patient Notes" section
+- Allow caregiver to:
+  - Write a note
+  - Select resident
+- Save notes with:
+  - Author (caregiver)
+  - Timestamp
+- Display notes list
+- Add search/filter by resident
+- Make notes visible in both caregiver and physician dashboards
+
+--- ALL ROLES (SHARED FEATURE) ---
+
+6. Daily Health Log:
+- Add "Daily Health Log" section
+- Auto-generate dummy daily data:
+  - Steps/activity
+  - Heart rate summary
+  - Sleep or movement
+- Display in timeline or card format
+- Make visible to:
+  - Resident
+  - Caregiver
+  - Physician
+- Add "Export as PDF" button (dummy)
+
+--- GENERAL REQUIREMENTS ---
+
+- Use dummy/static data only
+- Use React state for interactions
+- Keep UI consistent with existing design
+- Large buttons for elderly users
+- Clean card-based layout
+- Do not rebuild app, extend existing structure
+- Keep code simple and minimal
